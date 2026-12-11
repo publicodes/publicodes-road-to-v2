@@ -4,18 +4,32 @@ Environment to test model across publicodes V1 and V2
 
 ## Compiling
 
-Deux compilateurs coexistent dans ce dépôt :
+Un modèle vit dans `src/V1/<modèle>` et `src/V2/<modèle>`. Les chemins d'entrée
+et de sortie étant conventionnels, les scripts se contentent du nom du modèle
+(cf. `scripts/model.ts`) :
 
-| Commande              | Compilateur                       | Core            | Sortie par défaut     |
-| --------------------- | --------------------------------- | --------------- | --------------------- |
-| `pnpm run compile`    | `@publicodes/tools` (1.10.2)      | `publicodes` V2 | `publicodes-build/`   |
-| `pnpm run compile:v2` | `@publicodes/cli` (2.0.0-alpha.0) | `publicodes` V2 | `model.publicodes.js` |
+| Commande                   | Effet                                                         |
+| -------------------------- | ------------------------------------------------------------- |
+| `pnpm compile:v1 <modèle>` | `publicodes compile` → `src/V1/<modèle>/publicodes-build/`     |
+| `pnpm compile:v2 <modèle>` | `publicodes2 compile` → `src/V2/<modèle>/model.publicodes.js` |
 
-### `pnpm run compile:v2`
+Chaque commande ne lance qu'un compilateur : la migration se fait en enchaînant
+`compile:v2` sur le modèle, `compare`, puis les corrections.
 
-Invoque directement le binaire `publicodes2` exposé par `@publicodes/cli` (le répertoire source est requis, il n'y a pas de valeur par défaut).
+Les modèles disponibles sont les répertoires de `src/V2` qui contiennent un
+`situations.ts` (aujourd'hui `acv-chauffage`, `acv-numerique`, `ekofest`).
 
-Interface du compilateur V2 (cf. `packages/compiler/bin/cmd_compile.ml`) :
+### Comparer les résultats
+
+`pnpm compare <modèle>` évalue chaque situation avec les deux moteurs et
+compare la valeur et l'unité de toutes les règles communes aux deux modèles. Le
+code de sortie vaut `1` dès qu'une situation diverge. Le script ne compile
+rien : il lit les artefacts produits par `compile:v1` et `compile:v2`.
+
+### Compilateurs
+
+Deux compilateurs coexistent : `@publicodes/tools` (V1) et `@publicodes/cli`
+(V2). Interface du compilateur V2 (cf. `packages/compiler/bin/cmd_compile.ml`) :
 
 | Argument                    | Description                                             |
 | --------------------------- | ------------------------------------------------------- |
@@ -27,3 +41,7 @@ Interface du compilateur V2 (cf. `packages/compiler/bin/cmd_compile.ml`) :
 
 > Seules les règles marquées `public: oui` (ou toutes avec
 > `--default-to-public`) apparaissent dans `export default rules`.
+
+> Le compilateur doit tourner depuis `src/V2` (`-C src/V2`) : les imports
+> partagés (`importer: commun`) sont résolus depuis ce répertoire, pas depuis
+> celui du modèle. `scripts/compile.ts` s'en charge.

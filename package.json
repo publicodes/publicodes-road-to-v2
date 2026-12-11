@@ -11,8 +11,8 @@
     "publicodes-build"
   ],
   "scripts": {
-    "compile": "publicodes compile",
-    "compile:v2": "publicodes2 compile -C src/V2",
+    "compile:v1": "node scripts/compile.ts --v1",
+    "compile:v2": "node scripts/compile.ts --v2",
     "codemod": "codemod",
     "compare": "node scripts/compareResults.ts"
   },
@@ -22,8 +22,8 @@
   "devDependencies": {
     "@incubateur-ademe/nosgestesclimat": "^4.18.0",
     "@incubateur-ademe/publicodes-commun": "^2.2.0",
-    "@publicodes/cli": "2.0.0-alpha.5",
-    "@publicodes/codemod": "2.0.0",
+    "@publicodes/cli": "https://pkg.pr.new/publicodes/publicodes/@publicodes/cli@942",
+    "@publicodes/codemod": "https://pkg.pr.new/publicodes/publicodes/@publicodes/codemod@914",
     "@publicodes/tools": "^1.10.2",
     "@types/node": "^26.6.4",
     "ansi-colors": "^4.1.3",

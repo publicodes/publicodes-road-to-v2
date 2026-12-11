@@ -15,18 +15,18 @@
  * Seule la logique de comparaison vit ici : le formatage et le rendu console
  * sont délégués à `utils.ts`.
  *
- * Usage : node scripts/compareResults.ts
+ * Le modèle comparé est passé en argument : ses artefacts de compilation sont
+ * lus aux emplacements conventionnels décrits par `model.ts`. La compilation
+ * n'est pas déclenchée ici : `compare` lit ce qui a été compilé.
+ *
+ * Usage : node scripts/compareResults.ts <modèle>
  */
+
+import { pathToFileURL } from 'node:url';
 
 import LegacyEngine, { serializeUnit } from 'publicodes';
 
-import v1Rules from '../src/V1/acv-numerique/publicodes-build/publicodes-road-to-v2.model.json' with { type: 'json' };
-import v1Situations from '../src/V1/acv-numerique/situations.ts';
-import rules from '../src/V2/acv-numerique/model.publicodes.js';
-import situations, {
-  referenceRule,
-  type Situation,
-} from '../src/V2/acv-numerique/situations.ts';
+import { assertCompiled, modelPaths, readModelArg } from './model.ts';
 import {
   type ComparedValue,
   type Divergence,
@@ -42,13 +42,56 @@ import {
   printWarning,
 } from './utils.ts';
 
+/** Une situation : les entrées du modèle, par nom de règle. */
+type Situation = Record<string, unknown>;
+
+/** Contrat commun aux `situations.ts` d'un modèle. */
+interface SituationsModule {
+  default: Situation[];
+  referenceRule: string;
+}
+
 /**
  * Les types du modèle V2 (`Evaluated`, `Options`…) sont déclarés en JSDoc
  * `@private` dans le fichier généré et ne sont pas exportés par `publicodes`,
- * dont l'`EvaluatedNode` décrit la forme V1. On travaille donc directement avec
- * le type du module compilé.
+ * dont l'`EvaluatedNode` décrit la forme V1. Le modèle étant chargé
+ * dynamiquement (son nom vient de la ligne de commande), on décrit ici la seule
+ * surface qu'utilise la comparaison.
  */
-type RuleName = keyof typeof rules;
+interface V2Rule {
+  /** Unité statique de la règle, absente des règles non numériques. */
+  unit?: string;
+  evaluate: (situation: Situation) => { value: unknown };
+}
+
+type V2Rules = Record<string, V2Rule>;
+
+type RuleName = keyof V2Rules;
+
+type V1Situation = Parameters<LegacyEngine['setSituation']>[0];
+
+const args = process.argv.slice(2);
+const model = readModelArg(args, 'pnpm compare <modèle>');
+const paths = modelPaths(model);
+
+assertCompiled(model);
+
+/** Import dynamique : le modèle comparé n'est connu qu'à l'exécution. */
+const loadModule = <T>(file: string): Promise<T> =>
+  import(pathToFileURL(file).href) as Promise<T>;
+
+/** Le modèle V1 est sérialisé en JSON, d'où l'attribut d'import `type: json`. */
+const loadJson = async <T>(file: string): Promise<T> =>
+  (await import(pathToFileURL(file).href, { with: { type: 'json' } }))
+    .default as T;
+
+const v1Rules = await loadJson<Record<string, unknown>>(paths.v1Model);
+const v1Situations = (
+  await loadModule<{ default: V1Situation[] }>(paths.v1Situations)
+).default;
+const rules = (await loadModule<{ default: V2Rules }>(paths.v2Model)).default;
+const { default: situations, referenceRule } =
+  await loadModule<SituationsModule>(paths.v2Situations);
 
 /** Tolérance relative pour absorber les erreurs d'arrondi flottant. */
 const RELATIVE_TOLERANCE = 1e-9;
