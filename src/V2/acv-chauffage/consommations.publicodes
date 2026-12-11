@@ -1,0 +1,531 @@
+CEREN:
+  description: |
+    Ce modèle est basé sur le jeu de données du Ceren et SDES [Consommation d'énergie par usage du résidentiel](https://www.statistiques.developpement-durable.gouv.fr/consommation-denergie-par-usage-du-residentiel), pour l'année 2024.
+
+    L'excel SDES-CEREN nous donne accès aux surfaces des logements par énergie dont c'est la source principale d'un côté et de la consommation totale par énergie principale et appoint de l'autre. Combiner ces données a tendance à augmenter la consommation par m2. Nous utilisons les ratios suivants, fournis par le CEREN, pour différencier, dans la consommation totale, ce qui relève du chauffage principal et de l'appoint (données utilisables uniquement dans notre modèle).
+
+    | Énergie | Part de la conso dédiée au chauffage principal |
+    |---------|-------------------------|
+    | Bois | 66% |
+    | Électricité Joule | 89% |
+    | Électricité PAC | 74% |
+    | Fioul | 94% |
+    | Autres énergies | 100% |
+      
+    Quelques remarques:
+      
+      1) Il y a un nombre important de PAC AIR/AIR que le Ceren classe en équipement de chauffage associé, ce qui explique le taux de 74%
+      2) Les données de 2024 publiées par le SDES font apparaitre des consommations de chauffage d’électricité par effet Joule sensiblement supérieures à celles de 2023, suite à la refonte du modèle de consommation par usage.
+
+CEREN . saisie surface:
+  par défaut: CEREN . surface moyenne
+  meta:
+    question: Souhaitez-vous personaliser la surface moyenne du logement ?
+
+CEREN . surface moyenne:
+  titre: Surface moyenne par logement
+  unité: m2
+  valeur: surface totale / nombre logements
+
+CEREN . surface moyenne maison:
+  titre: Surface moyenne par maison
+  unité: m2
+  valeur: surface totale maisons / nombre maisons
+
+CEREN . surface moyenne appartement:
+  titre: Surface moyenne par appartement
+  unité: m2
+  valeur: surface totale appartements / nombre appartements
+
+CEREN . surface totale:
+  unité: m2
+  note: Surface totale habitable en France
+  valeur: surface totale appartements + surface totale maisons
+
+CEREN . surface totale appartements:
+  unité: m2
+  note: Surface totale habitable en France
+  valeur: 887277335
+
+CEREN . surface totale maisons:
+  unité: m2
+  note: Surface totale habitable en France
+  valeur: 1923019639
+
+CEREN . nombre logements:
+  titre: Nombre de logements en France
+  valeur: nombre appartements + nombre maisons
+
+CEREN . nombre appartements:
+  titre: Nombre d'appartements en France
+  valeur: 13684049
+
+CEREN . nombre maisons:
+  titre: Nombre de maisons en France
+  valeur: 17007673
+
+CEREN . surface:
+  titre: Surface totale par somme des énergies
+  note: On considère ici toutes les sources d'énergie utiles au chauffage (air,
+    ecs, cuisson).
+  valeur:
+    somme:
+      - électricité
+      - gaz
+      - fioul
+      - bois
+      - réseau de chaleur
+      - GPL
+
+CEREN . surface . électricité:
+  unité: m2
+  valeur:
+    somme:
+      - électricité hors PAC
+      - électricité PAC
+
+CEREN . surface . électricité hors PAC:
+  unité: m2
+  valeur: 710570279
+
+CEREN . surface . électricité PAC:
+  unité: m2
+  valeur: 391944228
+
+CEREN . surface . gaz:
+  unité: m2
+  valeur: 944453881
+
+CEREN . surface . fioul:
+  unité: m2
+  valeur: 223938506
+
+CEREN . surface . bois:
+  unité: m2
+  valeur: 372776921
+
+CEREN . surface . réseau de chaleur:
+  unité: m2
+  valeur: 111196344
+
+CEREN . surface . GPL:
+  unité: m2
+  valeur: 45360119
+
+CEREN . surface . part électricité:
+  titre: Part de la surface totale chauffée à l'électricité
+  valeur: électricité / surface
+
+CEREN . surface . part gaz:
+  titre: Part de la surface totale chauffée au gaz
+  valeur: gaz / surface
+
+CEREN . surface . part fioul:
+  titre: Part de la surface totale chauffée au fioul
+  valeur: fioul / surface
+
+CEREN . surface . part bois:
+  titre: Part de la surface totale chauffée au bois
+  valeur: bois / surface
+
+CEREN . surface . part réseau de chaleur:
+  titre: Part de la surface totale chauffée au réseau de chaleur
+  valeur: réseau de chaleur / surface
+
+CEREN . surface . part GPL:
+  titre: Part de la surface totale chauffée au GPL
+  valeur: GPL / surface
+
+CEREN . chauffage:
+  note: |
+    La consommation pour l'eau chaude sanitaire (ECS) et pour la cuisson sont également intégrées dans les consommations sous l'intitulé "chauffage".
+
+CEREN . chauffage . consommation électricité:
+  note: électricité et pompe à chaleur
+  unité: kWh
+  valeur:
+    somme:
+      - chauffage
+      - ecs
+      - cuisson
+
+CEREN . chauffage . consommation électricité hors PAC:
+  unité: kWh
+  note: On estime que la consommation électrique liée à la cuisson est partagée
+    entre les logements avec et sans PAC en fonction de leur part respective
+    dans la surface totale chauffée à l'électricité.
+  valeur:
+    somme:
+      - consommation électricité hors PAC . chauffage * part source principale
+      - consommation électricité hors PAC . ecs
+      - surface . part hors PAC électricité * consommation électricité . cuisson
+
+CEREN . chauffage . consommation électricité hors PAC . part source principale:
+  valeur: 0.89
+
+CEREN . chauffage . consommation électricité hors PAC . part appoint:
+  valeur: 0.11
+
+CEREN . chauffage . consommation électricité PAC:
+  unité: kWh
+  note: On estime que la consommation électrique liée à la cuisson est partagée
+    entre les logements avec et sans PAC en fonction de leur part respective
+    dans la surface totale chauffée à l'électricité.
+  valeur:
+    somme:
+      - consommation électricité PAC . chauffage * part source principale
+      - consommation électricité PAC . ecs
+      - surface . part PAC électricité * consommation électricité . cuisson
+
+CEREN . chauffage . consommation électricité PAC . part source principale:
+  valeur: 0.74
+
+CEREN . chauffage . consommation électricité PAC . part appoint:
+  valeur: 0.26
+
+CEREN . chauffage . consommation électricité . chauffage:
+  titre: conso électrique liée au chauffage
+  unité: kWh
+  valeur:
+    somme:
+      - consommation électricité hors PAC . chauffage * consommation électricité
+        hors PAC . part source principale
+      - consommation électricité PAC . chauffage * consommation électricité PAC
+        . part source principale
+
+CEREN . chauffage . consommation électricité hors PAC . chauffage:
+  titre: conso électrique hors PAC liée au chauffage
+  unité: kWh
+  valeur: 34459046350
+
+CEREN . chauffage . consommation électricité PAC . chauffage:
+  titre: conso électrique via PAC liée au chauffage
+  unité: kWh
+  valeur: 10551041768
+
+CEREN . chauffage . consommation électricité . ecs:
+  titre: conso électrique liée à l'eau chaude sanitaire
+  unité: kWh
+  valeur:
+    somme:
+      - consommation électricité hors PAC . ecs
+      - consommation électricité PAC . ecs
+
+CEREN . chauffage . consommation électricité hors PAC . ecs:
+  titre: conso électrique hors PAC liée à l'eau chaude sanitaire
+  unité: kWh
+  valeur: 22920677670
+
+CEREN . chauffage . consommation électricité PAC . ecs:
+  titre: conso électrique via PAC liée à l'eau chaude sanitaire
+  unité: kWh
+  valeur: 1419007367
+
+CEREN . chauffage . consommation électricité . cuisson:
+  titre: conso électrique liée à la cuisson
+  unité: kWh
+  valeur: 9329987592
+
+CEREN . chauffage . consommation électricité cuisson par m2:
+  unité: kWh/m2
+  valeur: consommation électricité . cuisson / surface . électricité
+
+CEREN . chauffage . consommation gaz:
+  unité: kWh
+  valeur:
+    somme:
+      - chauffage
+      - ecs
+      - cuisson
+
+CEREN . chauffage . consommation gaz . chauffage:
+  titre: conso gaz liée au chauffage
+  unité: kWh
+  valeur: 81257758784
+
+CEREN . chauffage . consommation gaz . ecs:
+  titre: conso gaz liée à l'eau chaude sanitaire
+  unité: kWh
+  valeur: 12973144221
+
+CEREN . chauffage . consommation gaz . cuisson:
+  titre: conso gaz liée à la cuisson
+  unité: kWh
+  valeur: 7532013463
+
+CEREN . chauffage . consommation moyenne gaz cuisson:
+  note: Variable utilisée pour la valeur par défaut de la consommation de
+    bouteilles de gaz
+  unité: kWh
+  valeur: consommation gaz . cuisson / surface . gaz * saisie surface
+
+CEREN . chauffage . consommation fioul:
+  unité: kWh
+  valeur:
+    somme:
+      - chauffage * part source principale
+      - ecs
+
+CEREN . chauffage . consommation fioul . part source principale:
+  valeur: 0.94
+
+CEREN . chauffage . consommation fioul . part appoint:
+  valeur: 0.06
+
+CEREN . chauffage . consommation fioul . chauffage:
+  titre: conso fioul liée au chauffage
+  unité: kWh
+  valeur: 25893030525
+
+CEREN . chauffage . consommation fioul . ecs:
+  titre: conso fioul liée à l'eau chaude sanitaire
+  unité: kWh
+  valeur: 3316702900
+
+CEREN . chauffage . consommation bois:
+  unité: kWh
+  valeur:
+    somme:
+      - chauffage * part source principale
+      - ecs
+
+CEREN . chauffage . consommation bois . part source principale:
+  valeur: 0.66
+
+CEREN . chauffage . consommation bois . part appoint:
+  valeur: 0.34
+
+CEREN . chauffage . consommation bois . chauffage:
+  titre: conso bois liée au chauffage
+  unité: kWh
+  valeur: 65153416024
+
+CEREN . chauffage . consommation bois . ecs:
+  titre: conso bois liée à l'eau chaude sanitaire
+  unité: kWh
+  valeur: 660663559
+
+CEREN . chauffage . consommation réseau de chaleur:
+  unité: kWh
+  valeur:
+    somme:
+      - chauffage
+      - ecs
+
+CEREN . chauffage . consommation réseau de chaleur . chauffage:
+  titre: conso réseau de chaleur liée au chauffage
+  unité: kWh
+  valeur: 13401216880
+
+CEREN . chauffage . consommation réseau de chaleur . ecs:
+  titre: conso réseau de chaleur liée à l'eau chaude sanitaire
+  unité: kWh
+  valeur: 1308193519
+
+CEREN . chauffage . consommation GPL:
+  unité: kWh
+  valeur:
+    somme:
+      - chauffage
+      - ecs
+      - cuisson
+
+CEREN . chauffage . consommation GPL . chauffage:
+  titre: conso GPL liée au chauffage
+  unité: kWh
+  valeur: 3444082681
+
+CEREN . chauffage . consommation GPL . ecs:
+  titre: conso GPL liée à l'eau chaude sanitaire
+  unité: kWh
+  valeur: 477378868
+
+CEREN . chauffage . consommation GPL . cuisson:
+  titre: conso GPL liée à la cuisson
+  unité: kWh
+  valeur: 3449827721
+
+CEREN . chauffage . consommation électricité par m2:
+  note: électricité + pompe à chaleur
+  unité: kWh/m2
+  valeur: consommation électricité / surface . électricité
+
+CEREN . chauffage . consommation gaz par m2:
+  unité: kWh/m2
+  note: |
+    On retrouve à peu près la valeur donnée dans [cet article](https://selectra.info/energie/guides/conso/consommation-moyenne-gaz/tout-au-gaz) : "On estime en effet qu'il faut en moyenne 100 kWh de gaz pour chauffer 1 mètre carré".
+  valeur: consommation gaz / surface . gaz
+
+CEREN . chauffage . consommation fioul par m2:
+  unité: kWh/m2
+  valeur: consommation fioul / surface . fioul
+
+CEREN . chauffage . consommation bois par m2:
+  unité: kWh/m2
+  valeur: consommation bois / surface . bois
+
+CEREN . chauffage . consommation réseau de chaleur par m2:
+  unité: kWh/m2
+  valeur: consommation réseau de chaleur / surface . réseau de chaleur
+
+CEREN . chauffage . consommation GPL par m2:
+  unité: kWh/m2
+  valeur: consommation GPL / surface . GPL
+
+CEREN . chauffage . consommation électricité moyenne:
+  note: électricité + pompe à chaleur
+  unité: kWh
+  valeur: consommation électricité par m2 * saisie surface
+
+CEREN . chauffage . consommation électricité totale:
+  valeur:
+    chauffage . consommation électricité + consommation électricité autre  *
+    (surface . électricité / surface totale)
+
+CEREN . consommation électricité totale:
+  valeur: chauffage . consommation électricité + consommation électricité autre
+
+CEREN . consommation électricité autre:
+  unité: kWh
+  valeur: spécifique + climatisation
+
+CEREN . consommation électricité autre par m2:
+  unité: kWh/m2
+  valeur: consommation électricité autre / surface totale
+
+CEREN . consommation électricité spécifique par m2:
+  unité: kWh/m2
+  valeur: consommation électricité autre . spécifique / surface totale
+
+CEREN . consommation électricité climatisation par m2:
+  note: |
+    Selon des [données ADEME issues de Batizoom](https://batizoom.ademe.fr/indicateurs/part-des-logements-climatises), 18% des logements en France disposent d'un système de climatisation (on ne sait pas si les PAC sont comptées ici).
+  unité: kWh/m2
+  valeur: consommation électricité autre . climatisation / (18% * surface totale)
+
+CEREN . consommation électricité autre . spécifique:
+  titre: conso électrique liée aux usages spécifiques (éclairage, appareils
+    électriques, etc.)
+  unité: kWh
+  valeur: 67154707734
+
+CEREN . consommation électricité autre . climatisation:
+  titre: conso électrique liée à la climatisation
+  unité: kWh
+  valeur: 2594767365
+
+CEREN . part climatisation électricité:
+  valeur: consommation électricité autre . climatisation / chauffage .
+    consommation électricité totale
+
+CEREN . chauffage . part chauffage air électricité:
+  valeur: consommation électricité . chauffage / chauffage . consommation
+    électricité totale
+
+CEREN . chauffage . part chauffage air gaz:
+  valeur: consommation gaz . chauffage / consommation gaz
+
+CEREN . chauffage . part chauffage air bois:
+  valeur: consommation bois . chauffage * consommation bois . part source
+    principale / consommation bois
+
+CEREN . chauffage . part chauffage air fioul:
+  valeur: consommation fioul . chauffage * consommation fioul . part source
+    principale / consommation fioul
+
+CEREN . chauffage . part chauffage air réseau de chaleur:
+  valeur: consommation réseau de chaleur . chauffage / consommation réseau de chaleur
+
+CEREN . chauffage . part chauffage air GPL:
+  valeur: consommation GPL . chauffage / consommation GPL
+
+CEREN . chauffage . part ecs électricité:
+  valeur: consommation électricité . ecs / chauffage . consommation électricité totale
+
+CEREN . chauffage . part ecs gaz:
+  valeur: consommation gaz . ecs / consommation gaz
+
+CEREN . chauffage . part ecs bois:
+  valeur: consommation bois . ecs / consommation bois
+
+CEREN . chauffage . part ecs fioul:
+  valeur: consommation fioul . ecs / consommation fioul
+
+CEREN . chauffage . part ecs réseau de chaleur:
+  valeur: consommation réseau de chaleur . ecs / consommation réseau de chaleur
+
+CEREN . chauffage . part ecs GPL:
+  valeur: consommation GPL . ecs / consommation GPL
+
+CEREN . chauffage . part cuisson électricité:
+  valeur: consommation électricité . cuisson / chauffage . consommation
+    électricité totale
+
+CEREN . chauffage . part cuisson gaz:
+  valeur: consommation gaz . cuisson / consommation gaz
+
+CEREN . chauffage . part cuisson GPL:
+  valeur: consommation GPL . cuisson / consommation GPL
+
+CEREN . chauffage . consommation électricité chauffage air par m2:
+  valeur: consommation électricité . chauffage / surface . électricité
+
+CEREN . chauffage . consommation gaz chauffage air par m2:
+  valeur: consommation gaz . chauffage / surface . gaz
+
+CEREN . chauffage . consommation fioul chauffage air par m2:
+  valeur: consommation fioul . chauffage / surface . fioul
+
+CEREN . chauffage . consommation buches chauffage air par m2:
+  note: On considère une consommation de bûches et de granulés comme étant
+    identique, à savoir la consommation bois côté CEREN.
+  valeur: consommation bois . chauffage / surface . bois
+
+CEREN . chauffage . consommation granulés chauffage air par m2:
+  note: On considère une consommation de bûches et de granulés comme étant
+    identique, à savoir la consommation bois côté CEREN.
+  valeur: consommation bois . chauffage / surface . bois
+
+CEREN . chauffage . consommation réseau de chaleur chauffage air par m2:
+  valeur: consommation réseau de chaleur . chauffage / surface . réseau de chaleur
+
+CEREN . chauffage . consommation GPL chauffage air par m2:
+  valeur: consommation GPL . chauffage / surface . GPL
+
+### Focus PAC
+
+CEREN . surface . part hors PAC électricité:
+  titre: Part de la surface totale non équipée de PAC pour le chauffage
+  valeur: surface . électricité hors PAC / surface . électricité
+
+CEREN . surface . part PAC électricité:
+  titre: Part de la surface totale équipée d'une PAC pour le chauffage
+  valeur: surface . électricité PAC / surface . électricité
+
+CEREN . chauffage . consommation électricité hors PAC par m2:
+  unité: kWh/m2
+  valeur: consommation électricité hors PAC / surface . électricité hors PAC
+
+CEREN . chauffage . consommation électricité chauffage air hors PAC par m2:
+  unité: kWh/m2
+  valeur:
+    consommation électricité hors PAC . chauffage * consommation électricité
+    hors PAC . part source principale / surface . électricité hors PAC
+
+CEREN . chauffage . consommation électricité ecs hors PAC par m2:
+  unité: kWh/m2
+  valeur: consommation électricité hors PAC . ecs / surface . électricité hors PAC
+
+CEREN . chauffage . consommation électricité PAC par m2:
+  unité: kWh/m2
+  valeur: consommation électricité PAC / surface . électricité PAC
+
+CEREN . chauffage . consommation électricité chauffage air PAC par m2:
+  unité: kWh/m2
+  valeur:
+    consommation électricité PAC . chauffage * consommation électricité PAC
+    . part source principale / surface . électricité PAC
+
+CEREN . chauffage . consommation électricité ecs PAC par m2:
+  unité: kWh/m2
+  valeur: consommation électricité PAC . ecs / surface . électricité PAC

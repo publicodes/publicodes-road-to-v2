@@ -1,0 +1,75 @@
+FE:
+  titre: Facteur d'émission
+
+FE . électricité:
+  valeur: commun . mix électrique . empreinte carbone
+  unité: kgCO2e/kWh
+
+FE . gaz:
+  titre: Facteur d'émission gaz naturel (kgCO2e/kWh PCI)
+  formule: 0.24
+  unité: kgCO2e/kWh
+  note: |
+    Base Empreinte: Gaz naturel - 2022/mix moyen/consommation (en kWh PCI)
+
+FE . poêle bûches:
+  titre: Empreinte combustion poêle bûches
+  formule: 0.0460
+  unité: kgCO2e/kWh
+  note: |
+    Attention : faute de facteur d'émission de statut "validé générique" pour le bois bûche dans la Base Empreinte, nous optons pour un facteur d'émission "validé spécifique"
+    (initiative E+/C- = label Energie Positive et Réduction Carbone), afin d'assurer une certaine cohérence pour l'utilisateur parcourant le modèle de calcul.
+    Cependant, les facteurs d'émissions E+/C- suivent des règles d'élaboration parfois différentes des règles de calcul de la Base Empreinte.
+    Il est donc probable que ce facteur d'émission sous-estime légèrement l'impact GES de la consommation d'un kWh de bois bûche en ne prenant pas en compte les émissions de méthane imbrulé.
+
+FE . chaudière bûches:
+  titre: Empreinte chaudière bois bûches
+  formule: 0.0320
+  unité: kgCO2e/kWh
+  note: |
+    Attention : faute de facteur d'émission de statut "validé générique" pour le bois bûche dans la Base Empreinte, nous optons pour un facteur d'émission "validé spécifique"
+    (initiative E+/C- = label Energie Positive et Réduction Carbone), afin d'assurer une certaine cohérence pour l'utilisateur parcourant le modèle de calcul.
+    Cependant, les facteurs d'émissions E+/C- suivent des règles d'élaboration parfois différentes des règles de calcul de la Base Empreinte.
+    Il est donc probable que ce facteur d'émission sous-estime légèrement l'impact GES de la consommation d'un kWh de bois bûche en ne prenant pas en compte les émissions de méthane imbrulé.
+
+FE . poêle granulés:
+  titre: Empreinte combustion poêle granulés
+  formule: 0.0320
+  unité: kgCO2e/kWh
+  note: |
+    Attention : faute de facteur d'émission de statut "validé générique" pour les granulés dans la Base Empreinte (le FE valide générique disponible ne correspond pas à un usage dans un poêle individuel mais dans un réseau de chaleur),
+    nous optons pour un facteur d'émission "validé spécifique" (initiative E+/C- = label Energie Positive et Réduction Carbone), afin d'assurer une certaine cohérence pour l'utilisateur parcourant le modèle de calcul.
+    Cependant, les facteurs d'émissions E+/C- suivent des règles d'élaboration parfois différentes des règles de calcul de la Base Empreinte.
+    Il est donc probable que ce facteur d'émission sous-estime légèrement l'impact GES de la consommation d'un kWh de bois bûche en ne prenant pas en compte les émissions de méthane imbrulé.
+
+FE . chaudière granulés:
+  titre: Empreinte combustion chaudière granulés
+  formule: 0.0270
+  unité: kgCO2e/kWh
+  note: |
+    Attention : faute de facteur d'émission de statut "validé générique" pour le bois granulés dans la Base Empreinte, nous optons pour un facteur d'émission "validé spécifique"
+    (initiative E+/C- = label Energie Positive et Réduction Carbone), afin d'assurer une certaine cohérence pour l'utilisateur parcourant le modèle de calcul.
+    Cependant, les facteurs d'émissions E+/C- suivent des règles d'élaboration parfois différentes des règles de calcul de la Base Empreinte.
+    Il est donc probable que ce facteur d'émission sous-estime légèrement l'impact GES de la consommation d'un kWh de bois bûche en ne prenant pas en compte les émissions de méthane imbrulé.
+
+FE . fioul:
+  formule: 0.323
+  unité: kgCO2e/kWh
+  note: |
+    Base Empreinte : Fioul domestique (en kWh PCI)
+
+FE . réseau de chaleur:
+  titre: Facteur d'émission réseau de chaleur
+  formule: 0.113
+  unité: kgCO2e/kWh
+  note: |
+    Facteur d'émission issu de l'[enquête FEDEN sur les réseaux de chaleur en France 2024](https://fedene.fr/ressource/enquete-annuelle-des-reseaux-de-chaleur-et-de-froid-2024/), page 4.
+
+FE . GPL:
+  titre: Facteur d'émission GPL
+  formule: 0.271
+  unité: kgCO2e/kWh
+  note: |
+    Base Empreinte : GPL pour véhicule routier (en kWh PCI)
+
+    Il n'y a pas de GPL domestique dans la Base Empreinte. Le GPL semble correspondre aux bouteilles de gaz, une solution serait de pointer vers le gaz naturel ?

@@ -1,0 +1,32 @@
+CEREN . empreinte électricité par m2:
+  formule: CEREN . chauffage . part chauffage air électricité * chauffage . consommation électricité par m2 * FE . électricité
+
+CEREN . empreinte chauffage électricité hors PAC par m2:
+  formule: CEREN . chauffage . consommation électricité chauffage air hors PAC par m2 * FE . électricité
+
+CEREN . empreinte chauffage électricité PAC par m2:
+  formule: CEREN . chauffage . consommation électricité chauffage air PAC par m2 * FE . électricité
+
+CEREN . empreinte chauffage gaz par m2:
+  formule: CEREN . chauffage . part chauffage air gaz * chauffage . consommation gaz par m2 * FE . gaz
+
+CEREN . empreinte chauffage fioul par m2:
+  formule: CEREN . chauffage . part chauffage air fioul * chauffage . consommation fioul par m2 * FE . fioul
+
+CEREN . empreinte chauffage poêle bûches par m2:
+  formule: CEREN . chauffage . part chauffage air bois * chauffage . consommation bois par m2 * FE . poêle bûches
+
+CEREN . empreinte chauffage chaudière bûches par m2:
+  formule: CEREN . chauffage . part chauffage air bois * chauffage . consommation bois par m2 * FE . chaudière bûches
+
+CEREN . empreinte chauffage poêle granulés par m2:
+  formule: CEREN . chauffage . part chauffage air bois * chauffage . consommation bois par m2 * FE . poêle granulés
+
+CEREN . empreinte chauffage chaudière granulés par m2:
+  formule: CEREN . chauffage . part chauffage air bois * chauffage . consommation bois par m2 * FE . chaudière granulés
+
+CEREN . empreinte chauffage réseau de chaleur par m2:
+  formule: CEREN . chauffage . part chauffage air réseau de chaleur * chauffage . consommation réseau de chaleur par m2 * FE . réseau de chaleur
+
+CEREN . empreinte chauffage GPL par m2:
+  formule: CEREN . chauffage . part chauffage air GPL * chauffage . consommation GPL par m2 * FE . GPL
